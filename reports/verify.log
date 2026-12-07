@@ -1,0 +1,20 @@
+﻿PASS Ch╞░a ─æ─âng nhß║¡p bß╗ï chß║╖n ΓÇö HTTP 401
+PASS Admin ─æ─âng nhß║¡p ΓÇö HTTP 200
+PASS Kh├┤ng trß║ú token trong body
+PASS Cookie HttpOnly
+PASS Admin xem danh s├ích ng╞░ß╗¥i ch╞íi ΓÇö 11
+PASS ─É─âng k├╜ hß╗úp lß╗ç ΓÇö HTTP 200
+PASS Username tr├╣ng kh├┤ng ph├ón biß╗çt hoa th╞░ß╗¥ng ΓÇö HTTP 409
+PASS Username sai ─æß╗ïnh dß║íng ΓÇö HTTP 400
+PASS 300 Gold kh├┤ng tß║ío ─æ╞░ß╗úc bang, Gold giß╗» nguy├¬n ΓÇö HTTP 409, Gold=300
+PASS Tß║ío bang: ng╞░ß╗¥i tß║ío th├ánh Leader ΓÇö Leader
+PASS ─É├ú c├│ bang kh├┤ng gß╗¡i ─æ╞ín ΓÇö HTTP 409
+PASS Leader gi├íng chß╗⌐c Officer ΓÇö HTTP 200
+PASS Officer c┼⌐ d├╣ng phi├¬n c┼⌐ bß╗ï 403 ΓÇö HTTP 403
+PASS ─É─âng xuß║Ñt v├┤ hiß╗çu token ΓÇö HTTP 401
+PASS ─Éß╗òi mß║¡t khß║⌐u v├┤ hiß╗çu token c┼⌐ ΓÇö HTTP 401
+PASS Admin kh├│a t├ái khoß║ún ─æang d├╣ng ─æ╞░ß╗úc ΓÇö T├ái khoß║ún ─æ├ú bß╗ï kh├│a
+PASS Giß║úi t├ín bang ho├án Treasury v├á x├│a bang ΓÇö HTTP 200, +1200, exists=0
+
+Tß╗òng: 17/17 PASS
+

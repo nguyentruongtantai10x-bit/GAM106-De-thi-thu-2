@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bằng chứng kiểm tra — GAM106 Đề thi thử 2</title>
+<style>
+  body{font-family:Consolas,"Courier New",monospace;background:#0d1117;color:#c9d1d9;margin:0;padding:28px;font-size:14px}
+  h1{color:#58a6ff;font-size:24px;margin:0 0 6px}
+  h2{color:#7ee787;font-size:17px;margin:22px 0 8px;border-bottom:1px solid #30363d;padding-bottom:5px}
+  .meta{color:#8b949e;margin-bottom:18px}
+  pre{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:12px;overflow:auto;color:#c9d1d9;font-size:13px;line-height:1.45}
+  .ok{color:#7ee787;font-weight:bold}
+  .warn{color:#d29922}
+  .pill{display:inline-block;background:#238636;color:#fff;padding:2px 9px;border-radius:12px;font-weight:bold}
+  table{border-collapse:collapse;width:100%;background:#161b22}
+  td,th{border:1px solid #30363d;padding:6px 9px;text-align:left}
+  th{color:#58a6ff}
+  a{color:#58a6ff}
+  footer{margin-top:24px;color:#8b949e}
+</style>
+</head>
+<body>
+<h1>BẰNG CHỨNG KIỂM TRA — GAM106 ĐỀ THI THỬ 2</h1>
+<div class="meta">Ngày: 2026-12-07 · Repo local: <code>GAM106-De-thi-thu-2</code> · Commit: <code>97f6ad0</code> (lock stack), <code>9b15ab4</code> (source)</div>
+
+<h2>1. Build — <span class="pill">0 ERROR</span></h2>
+<pre>
+&gt; dotnet build src/GuildApi/GuildApi.csproj --nologo
+
+  GuildApi -&gt; bin\Debug\net10.0\GuildApi.dll
+
+<span class="ok">Build succeeded.</span>
+    4 Warning(s)
+    <span class="ok">0 Error(s)</span>
+Time Elapsed 00:00:03.40
+</pre>
+<p class="warn">Warning NU1902/NU1903: package transitive <code>System.Security.Cryptography.Pkcs 9.0.0</code> (không phải stack bị khóa).</p>
+
+<h2>2. Khóa công nghệ — package list</h2>
+<table>
+<tr><th>Top-level Package</th><th>Requested</th><th>Resolved</th></tr>
+<tr><td>Microsoft.AspNetCore.Authentication.JwtBearer</td><td>10.0.0</td><td>10.0.0</td></tr>
+<tr><td>Microsoft.AspNetCore.OpenApi</td><td>10.0.15</td><td>10.0.15</td></tr>
+<tr><td>Microsoft.EntityFrameworkCore</td><td>10.0.12</td><td>10.0.12</td></tr>
+<tr><td>Microsoft.EntityFrameworkCore.Relational</td><td>10.0.12</td><td>10.0.12</td></tr>
+<tr><td>Microsoft.EntityFrameworkCore.Tools</td><td>10.0.0</td><td>10.0.0</td></tr>
+<tr><td>MySql.EntityFrameworkCore</td><td>10.0.12</td><td>10.0.12</td></tr>
+<tr><td>Swashbuckle.AspNetCore</td><td>10.0.0</td><td>10.0.0</td></tr>
+</table>
+<p>Target framework: <code>net10.0</code>. Không có SQLite / InMemory / Pomelo / provider khác.</p>
+
+<h2>3. Blacklist grep — <span class="pill">SẠCH</span></h2>
+<pre>
+&gt; git grep -nEi 'sqlite|inmemory|pomelo|fastapi|nodejs|jwt.*body' -- . \
+    ':!DE_THI.txt' ':!THONG_TIN_DU_AN.md' ':!README.md' ':!AGENTS.md' ':!.gitignore'
+
+<span class="ok">(không có dòng nào — exit code 1 = không tìm thấy)</span>
+</pre>
+
+<h2>4. Kiểm tra nghiệp vụ thực tế — <span class="pill">17/17 PASS</span></h2>
+<pre>
+PASS Chưa đăng nhập bị chặn — HTTP 401
+PASS Admin đăng nhập — HTTP 200
+PASS Không trả token trong body
+PASS Cookie HttpOnly
+PASS Admin xem danh sách người chơi — 11
+PASS Đăng ký hợp lệ — HTTP 200
+PASS Username trùng không phân biệt hoa thường — HTTP 409
+PASS Username sai định dạng — HTTP 400
+PASS 300 Gold không tạo được bang, Gold giữ nguyên — HTTP 409, Gold=300
+PASS Tạo bang: người tạo thành Leader — Leader
+PASS Đã có bang không gửi đơn — HTTP 409
+PASS Leader giáng chức Officer — HTTP 200
+PASS Officer cũ dùng phiên cũ bị 403 — HTTP 403
+PASS Đăng xuất vô hiệu token — HTTP 401
+PASS Đổi mật khẩu vô hiệu token cũ — HTTP 401
+PASS Admin khóa tài khoản đang dùng được — Tài khoản đã bị khóa
+PASS Giải tán bang hoàn Treasury và xóa bang — HTTP 200, +1200, exists=0
+
+Tổng: <span class="ok">17/17 PASS</span>
+</pre>
+
+<h2>5. Raw log</h2>
+<p>
+<a href="build.log">reports/build.log</a> ·
+<a href="packages.log">reports/packages.log</a> ·
+<a href="grep.log">reports/grep.log</a> (rỗng) ·
+<a href="verify.log">reports/verify.log</a>
+</p>
+
+<footer>Chưa push GitHub — thiếu credentials. Đây là bằng chứng local, không phải CI tự động.</footer>
+</body>
+</html>
