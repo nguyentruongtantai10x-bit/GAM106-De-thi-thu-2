@@ -1,6 +1,7 @@
 """Kiểm tra thực tế các tình huống trong đề thi thử 2.
 Chạy: python scripts/verify.py (cần API đang chạy ở BASE và MYSQL_PWD).
 """
+import html
 import http.cookiejar
 import json
 import os
@@ -11,6 +12,7 @@ import urllib.request
 BASE = os.getenv("BASE_URL", "http://127.0.0.1:5080")
 MYSQL = r"C:\Program Files\MySQL\MySQL Server 26.10\bin\mysql.exe"
 results = []
+EVIDENCE = []
 
 
 def client():
@@ -26,10 +28,24 @@ def call(opener, method, path, body=None):
     try:
         with opener.open(req, timeout=15) as res:
             raw = res.read().decode()
-            return res.status, json.loads(raw) if raw else {}, dict(res.headers)
+            status, parsed, headers = res.status, json.loads(raw) if raw else {}, dict(res.headers)
     except urllib.error.HTTPError as err:
         raw = err.read().decode()
-        return err.code, json.loads(raw) if raw else {}, dict(err.headers)
+        status, parsed, headers = err.code, json.loads(raw) if raw else {}, dict(err.headers)
+
+    cookie = headers.get("Set-Cookie", "")
+    bits = [p.strip() for p in cookie.split(";")]
+    cookie_flags = [b for b in bits[1:]] if bits else []
+    EVIDENCE.append({
+        "method": method,
+        "path": path,
+        "request_body": body,
+        "status": status,
+        "response_body": parsed,
+        "cookie_set": bool(bits and bits[0].startswith("guild_token=")),
+        "cookie_flags": cookie_flags,
+    })
+    return status, parsed, headers
 
 
 def sql(query):
@@ -124,5 +140,46 @@ if guild_b:
           f"HTTP {status}, +{after - before}, exists={exists}")
 
 print(f"\nTổng: {sum(1 for _, ok, _ in results if ok)}/{len(results)} PASS")
+
+os.makedirs("reports", exist_ok=True)
+with open("reports/verify_raw.json", "w", encoding="utf-8") as f:
+    json.dump({"checks": [{"name": n, "ok": ok, "detail": d} for n, ok, d in results],
+               "requests": EVIDENCE}, f, ensure_ascii=False, indent=2)
+
+rows = []
+for i, e in enumerate(EVIDENCE, 1):
+    req = html.escape(json.dumps(e["request_body"], ensure_ascii=False)) if e["request_body"] else "—"
+    res = html.escape(json.dumps(e["response_body"], ensure_ascii=False))
+    flags = html.escape(", ".join(e["cookie_flags"])) or "—"
+    rows.append(
+        f"<tr><td>{i}</td><td><b>{e['method']}</b> {html.escape(e['path'])}</td>"
+        f"<td><code>{req}</code></td><td class='s{str(e['status'])[0]}'>{e['status']}</td>"
+        f"<td><code>{res}</code></td><td>{flags}</td></tr>")
+
+check_rows = "".join(
+    f"<tr><td>{html.escape(n)}</td><td class='{'ok' if ok else 'bad'}'>{'PASS' if ok else 'FAIL'}</td>"
+    f"<td>{html.escape(d)}</td></tr>" for n, ok, d in results)
+
+report = f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<title>Dữ liệu thực tế từng tình huống — GAM106</title>
+<style>body{{font-family:Consolas,monospace;background:#0d1117;color:#c9d1d9;margin:0;padding:24px;font-size:13px}}
+h1{{color:#58a6ff;font-size:22px}}h2{{color:#7ee787;font-size:16px;margin-top:24px}}
+table{{border-collapse:collapse;width:100%;background:#161b22;margin-bottom:16px}}
+td,th{{border:1px solid #30363d;padding:5px 7px;text-align:left;vertical-align:top}}
+th{{color:#58a6ff}}code{{color:#a5d6ff;word-break:break-all}}
+.ok{{color:#7ee787;font-weight:bold}}.bad{{color:#ff7b72;font-weight:bold}}
+.s4{{color:#ff7b72}}.s2{{color:#7ee787}}</style></head><body>
+<h1>DỮ LIỆU THỰC TẾ — 17 TÌNH HUỐNG</h1>
+<p>BASE: {html.escape(BASE)} · Thời gian chạy: chạy ngay trước khi xuất báo cáo · Raw JSON:
+<a href="verify_raw.json">reports/verify_raw.json</a></p>
+<h2>A. Kết luận từng dòng</h2>
+<table><tr><th>Tình huống</th><th>Kết quả</th><th>Dữ liệu quan sát được</th></tr>{check_rows}</table>
+<h2>B. Request / Response thật ({len(EVIDENCE)} lời gọi HTTP)</h2>
+<table><tr><th>#</th><th>Method + Path</th><th>Request body</th><th>HTTP</th><th>Response body</th><th>Cookie flags</th></tr>
+{''.join(rows)}</table>
+</body></html>"""
+with open("reports/CHI_TIET_API.html", "w", encoding="utf-8") as f:
+    f.write(report)
+
 if not all(ok for _, ok, _ in results):
     raise SystemExit(1)

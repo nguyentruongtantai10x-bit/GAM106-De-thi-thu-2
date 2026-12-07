@@ -1,0 +1,637 @@
+{
+  "checks": [
+    {
+      "name": "Chưa đăng nhập bị chặn",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Admin đăng nhập",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Không trả token trong body",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cookie HttpOnly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Admin xem danh sách người chơi",
+      "ok": true,
+      "detail": "11"
+    },
+    {
+      "name": "Đăng ký hợp lệ",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Username trùng không phân biệt hoa thường",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "Username sai định dạng",
+      "ok": true,
+      "detail": "HTTP 400"
+    },
+    {
+      "name": "300 Gold không tạo được bang, Gold giữ nguyên",
+      "ok": true,
+      "detail": "HTTP 409, Gold=300"
+    },
+    {
+      "name": "Tạo bang: người tạo thành Leader",
+      "ok": true,
+      "detail": "Leader"
+    },
+    {
+      "name": "Đã có bang không gửi đơn",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "Leader giáng chức Officer",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "Officer cũ dùng phiên cũ bị 403",
+      "ok": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "name": "Đăng xuất vô hiệu token",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Đổi mật khẩu vô hiệu token cũ",
+      "ok": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "name": "Admin khóa tài khoản đang dùng được",
+      "ok": true,
+      "detail": "Tài khoản đã bị khóa"
+    },
+    {
+      "name": "Giải tán bang hoàn Treasury và xóa bang",
+      "ok": true,
+      "detail": "HTTP 200, +1200, exists=0"
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request_body": null,
+      "status": 401,
+      "response_body": {
+        "message": "Không xác thực được người dùng"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "admin01",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 1,
+        "username": "admin01",
+        "displayName": "Quản trị viên",
+        "role": "Admin",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:44 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/players?page=1&pageSize=20",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "items": [
+          {
+            "playerId": 1,
+            "username": "admin01",
+            "displayName": "Quản trị viên",
+            "gold": 1000,
+            "role": "Admin",
+            "guildName": null,
+            "rank": null,
+            "contributedGold": null
+          },
+          {
+            "playerId": 2,
+            "username": "player01",
+            "displayName": "Người chơi 01",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Rồng",
+            "rank": "Leader",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 3,
+            "username": "player02",
+            "displayName": "Người chơi 02",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Rồng",
+            "rank": "Officer",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 4,
+            "username": "player03",
+            "displayName": "Người chơi 03",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Rồng",
+            "rank": "Member",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 5,
+            "username": "player04",
+            "displayName": "Người chơi 04",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": null,
+            "rank": null,
+            "contributedGold": null
+          },
+          {
+            "playerId": 6,
+            "username": "player05",
+            "displayName": "Người chơi 05",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Sóng",
+            "rank": "Leader",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 7,
+            "username": "player06",
+            "displayName": "Người chơi 06",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Sóng",
+            "rank": "Officer",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 8,
+            "username": "player07",
+            "displayName": "Người chơi 07",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": null,
+            "rank": null,
+            "contributedGold": null
+          },
+          {
+            "playerId": 9,
+            "username": "player08",
+            "displayName": "Người chơi 08",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Sóng",
+            "rank": "Member",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 10,
+            "username": "player09",
+            "displayName": "Người chơi 09",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": "Bang Rồng",
+            "rank": "Member",
+            "contributedGold": 0
+          },
+          {
+            "playerId": 11,
+            "username": "player10",
+            "displayName": "Người chơi 10",
+            "gold": 1000,
+            "role": "Player",
+            "guildName": null,
+            "rank": null,
+            "contributedGold": null
+          }
+        ],
+        "totalItems": 11,
+        "totalPages": 1,
+        "page": 1,
+        "pageSize": 20
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "request_body": {
+        "username": "testuser01",
+        "password": "Abc@123",
+        "displayName": "Test"
+      },
+      "status": 200,
+      "response_body": {
+        "message": "Đăng ký thành công"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "request_body": {
+        "username": "TESTUSER01",
+        "password": "Abc@123",
+        "displayName": "Test"
+      },
+      "status": 409,
+      "response_body": {
+        "message": "Username đã tồn tại"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "request_body": {
+        "username": "ab",
+        "password": "Abc@123",
+        "displayName": "Test"
+      },
+      "status": 400,
+      "response_body": {
+        "message": "Username phải có từ 4 đến 20 ký tự, chỉ gồm chữ cái không dấu và chữ số"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "testuser01",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 12,
+        "username": "testuser01",
+        "displayName": "Test",
+        "role": "Player",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/guilds",
+      "request_body": {
+        "guildName": "Bang That Bai"
+      },
+      "status": 409,
+      "response_body": {
+        "message": "Không đủ 500 Gold để tạo bang"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player07",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 8,
+        "username": "player07",
+        "displayName": "Người chơi 07",
+        "role": "Player",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/guilds",
+      "request_body": {
+        "guildName": "Bang Moi 07"
+      },
+      "status": 200,
+      "response_body": {
+        "guildId": 3,
+        "guildName": "Bang Moi 07",
+        "maxMembers": 10,
+        "treasury": 0
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "playerId": 8,
+        "username": "player07",
+        "displayName": "Người chơi 07",
+        "gold": 500,
+        "role": "Player",
+        "guildName": "Bang Moi 07",
+        "rank": "Leader",
+        "contributedGold": 0
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/requests/guilds/3",
+      "request_body": null,
+      "status": 409,
+      "response_body": {
+        "message": "Bạn đã thuộc bang hội, không thể gửi đơn"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player01",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 2,
+        "username": "player01",
+        "displayName": "Người chơi 01",
+        "role": "Player",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player02",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 3,
+        "username": "player02",
+        "displayName": "Người chơi 02",
+        "role": "Player",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/members/3/demote",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "message": "Giáng chức thành công"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/requests/1/accept",
+      "request_body": null,
+      "status": 403,
+      "response_body": {
+        "message": "Không có quyền thực hiện chức năng này"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player08",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 9,
+        "username": "player08",
+        "displayName": "Người chơi 08",
+        "role": "Player",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "message": "Đăng xuất thành công"
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Thu, 01 Jan 1970 00:00:00 GMT",
+        "path=/"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request_body": null,
+      "status": 401,
+      "response_body": {
+        "message": "Không xác thực được người dùng"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player09",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 10,
+        "username": "player09",
+        "displayName": "Người chơi 09",
+        "role": "Player",
+        "gold": 1000
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/change-password",
+      "request_body": {
+        "currentPassword": "Abc@123",
+        "newPassword": "New@456"
+      },
+      "status": 200,
+      "response_body": {
+        "message": "Đổi mật khẩu thành công, vui lòng đăng nhập lại"
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Thu, 01 Jan 1970 00:00:00 GMT",
+        "path=/"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "request_body": null,
+      "status": 401,
+      "response_body": {
+        "message": "Không xác thực được người dùng"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/players/11/lock",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "message": "Đã khóa tài khoản"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player10",
+        "password": "Abc@123"
+      },
+      "status": 401,
+      "response_body": {
+        "message": "Tài khoản đã bị khóa"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/players/11/unlock",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "message": "Đã mở khóa tài khoản"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "request_body": {
+        "username": "player07",
+        "password": "Abc@123"
+      },
+      "status": 200,
+      "response_body": {
+        "playerId": 8,
+        "username": "player07",
+        "displayName": "Người chơi 07",
+        "role": "Player",
+        "gold": 500
+      },
+      "cookie_set": true,
+      "cookie_flags": [
+        "expires=Mon, 07 Dec 2026 10:28:46 GMT",
+        "path=/",
+        "samesite=lax",
+        "httponly"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/guilds/3",
+      "request_body": null,
+      "status": 200,
+      "response_body": {
+        "message": "Giải tán bang thành công"
+      },
+      "cookie_set": false,
+      "cookie_flags": []
+    }
+  ]
+}
