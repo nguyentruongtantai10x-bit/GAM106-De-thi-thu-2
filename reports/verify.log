@@ -1,18 +1,18 @@
-﻿PASS Ch╞░a ─æ─âng nhß║¡p bß╗ï chß║╖n ΓÇö HTTP 401
-PASS Admin ─æ─âng nhß║¡p ΓÇö HTTP 200
-PASS Kh├┤ng trß║ú token trong body
-PASS Cookie HttpOnly
+﻿PASS Ch╞░a ─æ─âng nhß║¡p bß╗ï chß║╖n ΓÇö HTTP 401, body={"message": "Kh├┤ng x├íc thß╗▒c ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng"}
+PASS Admin ─æ─âng nhß║¡p ΓÇö HTTP 200, PlayerId=1, username=admin01, role=Admin, gold=1000
+PASS Kh├┤ng trß║ú token trong body ΓÇö body keys=['playerId', 'username', 'displayName', 'role', 'gold'], chß╗⌐a 'token'? False
+PASS Cookie HttpOnly ΓÇö Set-Cookie: guild_token=<redacted>; expires=Mon, 07 Dec 2026 10:32:09 GMT;  path=/;  samesite=lax;  httponly
 PASS Admin xem danh s├ích ng╞░ß╗¥i ch╞íi ΓÇö 11
-PASS ─É─âng k├╜ hß╗úp lß╗ç ΓÇö HTTP 200
-PASS Username tr├╣ng kh├┤ng ph├ón biß╗çt hoa th╞░ß╗¥ng ΓÇö HTTP 409
-PASS Username sai ─æß╗ïnh dß║íng ΓÇö HTTP 400
-PASS 300 Gold kh├┤ng tß║ío ─æ╞░ß╗úc bang, Gold giß╗» nguy├¬n ΓÇö HTTP 409, Gold=300
-PASS Tß║ío bang: ng╞░ß╗¥i tß║ío th├ánh Leader ΓÇö Leader
-PASS ─É├ú c├│ bang kh├┤ng gß╗¡i ─æ╞ín ΓÇö HTTP 409
-PASS Leader gi├íng chß╗⌐c Officer ΓÇö HTTP 200
-PASS Officer c┼⌐ d├╣ng phi├¬n c┼⌐ bß╗ï 403 ΓÇö HTTP 403
-PASS ─É─âng xuß║Ñt v├┤ hiß╗çu token ΓÇö HTTP 401
-PASS ─Éß╗òi mß║¡t khß║⌐u v├┤ hiß╗çu token c┼⌐ ΓÇö HTTP 401
+PASS ─É─âng k├╜ hß╗úp lß╗ç ΓÇö HTTP 200, body={"message": "─É─âng k├╜ th├ánh c├┤ng"}, CSDL Player testuser01=1 bß║ún ghi
+PASS Username tr├╣ng kh├┤ng ph├ón biß╗çt hoa th╞░ß╗¥ng ΓÇö HTTP 409, body={"message": "Username ─æ├ú tß╗ôn tß║íi"}
+PASS Username sai ─æß╗ïnh dß║íng ΓÇö HTTP 400, body={"message": "Username phß║úi c├│ tß╗½ 4 ─æß║┐n 20 k├╜ tß╗▒, chß╗ë gß╗ôm chß╗» c├íi kh├┤ng dß║Ñu v├á chß╗» sß╗æ"}
+PASS 300 Gold kh├┤ng tß║ío ─æ╞░ß╗úc bang, Gold giß╗» nguy├¬n ΓÇö HTTP 409, body={"message": "Kh├┤ng ─æß╗º 500 Gold ─æß╗â tß║ío bang"}, CSDL Gold=300, sß╗æ bang mß╗¢i=0
+PASS Tß║ío bang: ng╞░ß╗¥i tß║ío th├ánh Leader ΓÇö HTTP 200, GuildId=3, me.rank=Leader, CSDL Rank=, Gold c├▓n=500
+PASS ─É├ú c├│ bang kh├┤ng gß╗¡i ─æ╞ín ΓÇö HTTP 409, body={"message": "Bß║ín ─æ├ú thuß╗Öc bang hß╗Öi, kh├┤ng thß╗â gß╗¡i ─æ╞ín"}, gß╗¡i v├áo GuildId=3
+PASS Leader gi├íng chß╗⌐c Officer ΓÇö HTTP 200, body={"message": "Gi├íng chß╗⌐c th├ánh c├┤ng"}, PlayerId=3, CSDL Rank sau=
+PASS Officer c┼⌐ d├╣ng phi├¬n c┼⌐ bß╗ï 403 ΓÇö HTTP 403, body={"message": "Kh├┤ng c├│ quyß╗ün thß╗▒c hiß╗çn chß╗⌐c n─âng n├áy"}, RequestId=1, phi├¬n cß╗ºa PlayerId=3
+PASS ─É─âng xuß║Ñt v├┤ hiß╗çu token ΓÇö POST /logout ΓåÆ 200; GET /me sau ─æ├│ ΓåÆ HTTP 401, body={"message": "Kh├┤ng x├íc thß╗▒c ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng"}
+PASS ─Éß╗òi mß║¡t khß║⌐u v├┤ hiß╗çu token c┼⌐ ΓÇö ─Éß╗òi mß║¡t khß║⌐u ΓåÆ HTTP 200; GET /me bß║▒ng cookie c┼⌐ ΓåÆ HTTP 401, body={"message": "Kh├┤ng x├íc thß╗▒c ─æ╞░ß╗úc ng╞░ß╗¥i d├╣ng"}
 PASS Admin kh├│a t├ái khoß║ún ─æang d├╣ng ─æ╞░ß╗úc ΓÇö T├ái khoß║ún ─æ├ú bß╗ï kh├│a
 PASS Giß║úi t├ín bang ho├án Treasury v├á x├│a bang ΓÇö HTTP 200, +1200, exists=0
 

@@ -66,58 +66,79 @@ def login(username, password="Abc@123"):
 
 
 anon = client()
-status, _, _ = call(anon, "GET", "/api/auth/me")
-check("Chưa đăng nhập bị chặn", status == 401, f"HTTP {status}")
+status, body, _ = call(anon, "GET", "/api/auth/me")
+check("Chưa đăng nhập bị chặn", status == 401,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}")
 
 admin, status, admin_body, headers = login("admin01")
-check("Admin đăng nhập", status == 200, f"HTTP {status}")
-check("Không trả token trong body", "token" not in json.dumps(admin_body).lower())
-check("Cookie HttpOnly", "httponly" in headers.get("Set-Cookie", "").lower())
+check("Admin đăng nhập", status == 200,
+      f"HTTP {status}, PlayerId={admin_body.get('playerId')}, username={admin_body.get('username')}, role={admin_body.get('role')}, gold={admin_body.get('gold')}")
+check("Không trả token trong body", "token" not in json.dumps(admin_body).lower(),
+      f"body keys={list(admin_body.keys())}, chứa 'token'? {'token' in json.dumps(admin_body).lower()}")
+cookie_header = headers.get("Set-Cookie", "")
+cookie_flags = "; ".join(cookie_header.split(";")[1:]).strip()
+check("Cookie HttpOnly", "httponly" in cookie_header.lower(),
+      f"Set-Cookie: guild_token=<redacted>; {cookie_flags}")
 
 status, body, _ = call(admin, "GET", "/api/admin/players?page=1&pageSize=20")
 check("Admin xem danh sách người chơi", status == 200 and body.get("totalItems", 0) >= 11, str(body.get("totalItems")))
 
 fresh = client()
-status, _, _ = call(fresh, "POST", "/api/auth/register", {"username": "testuser01", "password": "Abc@123", "displayName": "Test"})
-check("Đăng ký hợp lệ", status == 200, f"HTTP {status}")
-status, _, _ = call(fresh, "POST", "/api/auth/register", {"username": "TESTUSER01", "password": "Abc@123", "displayName": "Test"})
-check("Username trùng không phân biệt hoa thường", status == 409, f"HTTP {status}")
-status, _, _ = call(fresh, "POST", "/api/auth/register", {"username": "ab", "password": "Abc@123", "displayName": "Test"})
-check("Username sai định dạng", status == 400, f"HTTP {status}")
+status, body, _ = call(fresh, "POST", "/api/auth/register", {"username": "testuser01", "password": "Abc@123", "displayName": "Test"})
+rows = sql("SELECT COUNT(*) FROM Player WHERE Username='testuser01'")
+check("Đăng ký hợp lệ", status == 200,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}, CSDL Player testuser01={rows} bản ghi")
+status, body, _ = call(fresh, "POST", "/api/auth/register", {"username": "TESTUSER01", "password": "Abc@123", "displayName": "Test"})
+check("Username trùng không phân biệt hoa thường", status == 409,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}")
+status, body, _ = call(fresh, "POST", "/api/auth/register", {"username": "ab", "password": "Abc@123", "displayName": "Test"})
+check("Username sai định dạng", status == 400,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}")
 
 test_user, status, _, _ = login("testuser01")
 pid = sql("SELECT PlayerId FROM Player WHERE Username='testuser01'")
 sql(f"UPDATE Player SET Gold=300 WHERE PlayerId={pid}")
 status, body, _ = call(test_user, "POST", "/api/guilds", {"guildName": "Bang That Bai"})
 gold = sql(f"SELECT Gold FROM Player WHERE PlayerId={pid}")
-check("300 Gold không tạo được bang, Gold giữ nguyên", status == 409 and gold == "300", f"HTTP {status}, Gold={gold}")
+new_guilds = sql("SELECT COUNT(*) FROM Guild WHERE GuildName='Bang That Bai'")
+check("300 Gold không tạo được bang, Gold giữ nguyên", status == 409 and gold == "300",
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}, CSDL Gold={gold}, số bang mới={new_guilds}")
 
-p7, status, _, _ = login("player07")
+p7, login_status, _, _ = login("player07")
 status, body, _ = call(p7, "POST", "/api/guilds", {"guildName": "Bang Moi 07"})
 guild_id = body.get("guildId", 0)
 status, me, _ = call(p7, "GET", "/api/auth/me")
-check("Tạo bang: người tạo thành Leader", status == 200 and me.get("rank") == "Leader", str(me.get("rank")))
-status, _, _ = call(p7, "POST", f"/api/requests/guilds/{sql('SELECT GuildId FROM Guild LIMIT 1')}")
-check("Đã có bang không gửi đơn", status == 409, f"HTTP {status}")
+rank_db = sql(f"SELECT Rank FROM GuildMember WHERE PlayerId=(SELECT PlayerId FROM Player WHERE Username='player07')")
+check("Tạo bang: người tạo thành Leader", status == 200 and me.get("rank") == "Leader",
+      f"HTTP {status}, GuildId={guild_id}, me.rank={me.get('rank')}, CSDL Rank={rank_db}, Gold còn={me.get('gold')}")
+other_guild = sql("SELECT GuildId FROM Guild LIMIT 1")
+status, body, _ = call(p7, "POST", f"/api/requests/guilds/{other_guild}")
+check("Đã có bang không gửi đơn", status == 409,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}, gửi vào GuildId={other_guild}")
 
 leader, _, _, _ = login("player01")
 officer, _, _, _ = login("player02")
 officer_id = sql("SELECT PlayerId FROM Player WHERE Username='player02'")
-status, _, _ = call(leader, "POST", f"/api/members/{officer_id}/demote")
-check("Leader giáng chức Officer", status == 200, f"HTTP {status}")
+status, body, _ = call(leader, "POST", f"/api/members/{officer_id}/demote")
+rank_after = sql(f"SELECT Rank FROM GuildMember WHERE PlayerId={officer_id}")
+check("Leader giáng chức Officer", status == 200,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}, PlayerId={officer_id}, CSDL Rank sau={rank_after}")
 pending_id = sql("SELECT RequestId FROM JoinRequest WHERE Status='Pending' LIMIT 1")
-status, _, _ = call(officer, "POST", f"/api/requests/{pending_id}/accept")
-check("Officer cũ dùng phiên cũ bị 403", status == 403, f"HTTP {status}")
+status, body, _ = call(officer, "POST", f"/api/requests/{pending_id}/accept")
+check("Officer cũ dùng phiên cũ bị 403", status == 403,
+      f"HTTP {status}, body={json.dumps(body, ensure_ascii=False)}, RequestId={pending_id}, phiên của PlayerId={officer_id}")
 
 logout, _, _, _ = login("player08")
-status, _, _ = call(logout, "POST", "/api/auth/logout")
-status, _, _ = call(logout, "GET", "/api/auth/me")
-check("Đăng xuất vô hiệu token", status == 401, f"HTTP {status}")
+status, body, _ = call(logout, "POST", "/api/auth/logout")
+status, body, _ = call(logout, "GET", "/api/auth/me")
+check("Đăng xuất vô hiệu token", status == 401,
+      f"POST /logout → 200; GET /me sau đó → HTTP {status}, body={json.dumps(body, ensure_ascii=False)}")
 
 chg, _, _, _ = login("player09")
-status, _, _ = call(chg, "POST", "/api/auth/change-password", {"currentPassword": "Abc@123", "newPassword": "New@456"})
-status, _, _ = call(chg, "GET", "/api/auth/me")
-check("Đổi mật khẩu vô hiệu token cũ", status == 401, f"HTTP {status}")
+status, body, _ = call(chg, "POST", "/api/auth/change-password", {"currentPassword": "Abc@123", "newPassword": "New@456"})
+status, body, _ = call(chg, "GET", "/api/auth/me")
+check("Đổi mật khẩu vô hiệu token cũ", status == 401,
+      f"Đổi mật khẩu → HTTP 200; GET /me bằng cookie cũ → HTTP {status}, body={json.dumps(body, ensure_ascii=False)}")
 
 p10_id = sql("SELECT PlayerId FROM Player WHERE Username='player10'")
 status, _, _ = call(admin, "PUT", f"/api/admin/players/{p10_id}/lock")

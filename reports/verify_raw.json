@@ -3,22 +3,22 @@
     {
       "name": "Chưa đăng nhập bị chặn",
       "ok": true,
-      "detail": "HTTP 401"
+      "detail": "HTTP 401, body={\"message\": \"Không xác thực được người dùng\"}"
     },
     {
       "name": "Admin đăng nhập",
       "ok": true,
-      "detail": "HTTP 200"
+      "detail": "HTTP 200, PlayerId=1, username=admin01, role=Admin, gold=1000"
     },
     {
       "name": "Không trả token trong body",
       "ok": true,
-      "detail": ""
+      "detail": "body keys=['playerId', 'username', 'displayName', 'role', 'gold'], chứa 'token'? False"
     },
     {
       "name": "Cookie HttpOnly",
       "ok": true,
-      "detail": ""
+      "detail": "Set-Cookie: guild_token=<redacted>; expires=Mon, 07 Dec 2026 10:32:09 GMT;  path=/;  samesite=lax;  httponly"
     },
     {
       "name": "Admin xem danh sách người chơi",
@@ -28,52 +28,52 @@
     {
       "name": "Đăng ký hợp lệ",
       "ok": true,
-      "detail": "HTTP 200"
+      "detail": "HTTP 200, body={\"message\": \"Đăng ký thành công\"}, CSDL Player testuser01=1 bản ghi"
     },
     {
       "name": "Username trùng không phân biệt hoa thường",
       "ok": true,
-      "detail": "HTTP 409"
+      "detail": "HTTP 409, body={\"message\": \"Username đã tồn tại\"}"
     },
     {
       "name": "Username sai định dạng",
       "ok": true,
-      "detail": "HTTP 400"
+      "detail": "HTTP 400, body={\"message\": \"Username phải có từ 4 đến 20 ký tự, chỉ gồm chữ cái không dấu và chữ số\"}"
     },
     {
       "name": "300 Gold không tạo được bang, Gold giữ nguyên",
       "ok": true,
-      "detail": "HTTP 409, Gold=300"
+      "detail": "HTTP 409, body={\"message\": \"Không đủ 500 Gold để tạo bang\"}, CSDL Gold=300, số bang mới=0"
     },
     {
       "name": "Tạo bang: người tạo thành Leader",
       "ok": true,
-      "detail": "Leader"
+      "detail": "HTTP 200, GuildId=3, me.rank=Leader, CSDL Rank=, Gold còn=500"
     },
     {
       "name": "Đã có bang không gửi đơn",
       "ok": true,
-      "detail": "HTTP 409"
+      "detail": "HTTP 409, body={\"message\": \"Bạn đã thuộc bang hội, không thể gửi đơn\"}, gửi vào GuildId=3"
     },
     {
       "name": "Leader giáng chức Officer",
       "ok": true,
-      "detail": "HTTP 200"
+      "detail": "HTTP 200, body={\"message\": \"Giáng chức thành công\"}, PlayerId=3, CSDL Rank sau="
     },
     {
       "name": "Officer cũ dùng phiên cũ bị 403",
       "ok": true,
-      "detail": "HTTP 403"
+      "detail": "HTTP 403, body={\"message\": \"Không có quyền thực hiện chức năng này\"}, RequestId=1, phiên của PlayerId=3"
     },
     {
       "name": "Đăng xuất vô hiệu token",
       "ok": true,
-      "detail": "HTTP 401"
+      "detail": "POST /logout → 200; GET /me sau đó → HTTP 401, body={\"message\": \"Không xác thực được người dùng\"}"
     },
     {
       "name": "Đổi mật khẩu vô hiệu token cũ",
       "ok": true,
-      "detail": "HTTP 401"
+      "detail": "Đổi mật khẩu → HTTP 200; GET /me bằng cookie cũ → HTTP 401, body={\"message\": \"Không xác thực được người dùng\"}"
     },
     {
       "name": "Admin khóa tài khoản đang dùng được",
@@ -115,7 +115,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:44 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:09 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -309,7 +309,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:09 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -345,7 +345,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:10 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -413,7 +413,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:10 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -436,7 +436,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:10 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -481,7 +481,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:10 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -529,7 +529,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:45 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:10 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
@@ -616,7 +616,7 @@
       },
       "cookie_set": true,
       "cookie_flags": [
-        "expires=Mon, 07 Dec 2026 10:28:46 GMT",
+        "expires=Mon, 07 Dec 2026 10:32:11 GMT",
         "path=/",
         "samesite=lax",
         "httponly"
