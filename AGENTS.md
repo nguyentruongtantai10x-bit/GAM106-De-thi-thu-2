@@ -35,6 +35,11 @@ PHẢI DỪNG VÀ HỎI người dùng. Không tự ý thay thế, thêm tùy ch
 5. Lỗi trả `{"message": "..."}` bằng tiếng Việt có dấu.
 6. Không commit `bin/`, `obj/`, `.vs/`, mật khẩu MySQL thật, khóa JWT thật.
 
+## Chạy được trên máy khác
+- `appsettings.json` có sẵn chuỗi kết nối mẫu và `Jwt:Key` mẫu (>= 32 ký tự).
+- Khởi động tự Migrate và tự tạo dữ liệu mẫu nếu bảng trống.
+- Không file nào chỉ có trên máy này (user-secrets, biến môi trường).
+
 ## Kiểm tra khóa công nghệ
 
 Chạy trước khi commit:
